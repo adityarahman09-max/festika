@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Input Jawaban</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <h1>🧠 Input Jawaban</h1>
+        <nav>
+            <button onclick="window.location.href='index.html'">Home</button>
+            <button onclick="window.location.href='profile.html'">Profil</button>
+        </nav>
+    </header>
+    <div class="container">
+        <select id="subject"><option value="math">Matematika</option><option value="science">Sains</option></select>
+        <input type="text" id="topic" placeholder="Topik">
+        <textarea id="answer" placeholder="Jawaban"></textarea>
+        <button onclick="submitAnswer()">Analisis</button>
+        <button class="secondary-btn" onclick="resetForm()">Reset</button>
+    </div>
+    <footer class="footer"><p>Belajar lebih cerdas!</p></footer>
+    <script src="script.js"></script>
+</body>
+</html>
