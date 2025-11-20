@@ -36,5 +36,13 @@ public class AnswerController {
             "finalScore", finalScore,
             "recommendations", "Gunakan contoh visual jika skor rendah"
         );
+        
+        @PostMapping("/quiz")
+public Map<String, Object> analyzeQuiz(@RequestBody Map<String, Object> request) {
+    // Logika analisis soal (sederhana: hitung skor berdasarkan jawaban)
+    List<Integer> answers = (List<Integer>) request.get("answers");
+    int score = answers.stream().mapToInt(Integer::intValue).sum() * 10; // Contoh
+    return Map.of("finalScore", Math.min(100, score));
+}
     }
 }

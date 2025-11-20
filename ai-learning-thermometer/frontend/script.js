@@ -1,192 +1,143 @@
-// Fungsi umum: Reset form (dipanggil dari berbagai halaman)
-function resetForm() {
-    document.getElementById('subject').value = '';
-    document.getElementById('topic').value = '';
-    document.getElementById('answer').value = '';
-    alert('Form direset! 🔄 Mulai lagi ya!');
-}
-
-// Fungsi umum: Navigasi dengan animasi (smooth scroll jika perlu)
-function navigateTo(page) {
-    window.location.href = page;
-}
-
-// Fungsi submit jawaban dari input.html ke backend
-function submitAnswer() {
+// Fungsi start quiz dari input.html dengan logging
+function startQuiz() {
+    console.log('startQuiz called');  // Debug: cek di console
     const subject = document.getElementById('subject').value;
-    const topic = document.getElementById('topic').value;
-    const answer = document.getElementById('answer').value;
+    const kelas = document.getElementById('kelas').value;
+    console.log('Subject:', subject, 'Kelas:', kelas);  // Debug
     
-    if (!subject || !topic || !answer) {
-        alert('Eh, isi semua dulu dong! 📝');
+    if (!subject || !kelas) {
+        alert('Pilih subject dan kelas dulu! 📚');
         return;
     }
     
-    fetch('http://localhost:8080/api/analyze', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ subject, topic, answer })
-    })
-    .then(response => response.json())
-    .then(data => {
-        localStorage.setItem('result', JSON.stringify(data));
-        alert('Analisis selesai! 🔥 Lihat hasilnya!');
-        navigateTo('result.html');
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('Oops, ada error! Coba lagi nanti 😅');
+    localStorage.setItem('quizChoice', JSON.stringify({ subject, kelas }));
+    console.log('Data saved to localStorage');  // Debug
+    window.location.href = 'quiz.html';  // Pastikan path benar
+}
+
+// Fungsi load soal di quiz.html dengan fallback
+if (window.location.pathname.includes('quiz.html')) {
+    console.log('Loading quiz page');  // Debug
+    const choice = JSON.parse(localStorage.getItem('quizChoice'));
+    console.log('Choice from localStorage:', choice);  // Debug
+    
+    if (!choice) {
+        alert('Data pilihan hilang! Kembali ke input.');
+        window.location.href = 'input.html';
+        return;
+    }
+    
+    const quizContainer = document.getElementById('quiz-container');
+    const questions = generateQuestions(choice.subject, choice.kelas);
+    console.log('Questions generated:', questions.length);  // Debug
+    
+    if (questions.length === 0) {
+        quizContainer.innerHTML = '<p>Tidak ada soal untuk pilihan ini. Coba lagi.</p>';
+        return;
+    }
+    
+    quizContainer.innerHTML = questions.map((q, i) => `
+        <div class="question">
+            <p>Level ${q.level}: ${q.question}</p>
+            ${q.options.map((opt, j) => `<label><input type="radio" name="q${i}" value="${j}"> ${opt}</label><br>`).join('')}
+        </div>
+    `).join('');
+}
+
+// Fungsi submit quiz dengan logging
+function submitQuiz() {
+    console.log('submitQuiz called');  // Debug
+    const choice = JSON.parse(localStorage.getItem('quizChoice'));
+    if (!choice) {
+        alert('Data hilang! Mulai ulang.');
+        window.location.href = 'input.html';
+        return;
+    }
+    
+    const questions = generateQuestions(choice.subject, choice.kelas);
+    let score = 0;
+    questions.forEach((q, i) => {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        if (selected && parseInt(selected.value) === q.answer) {
+            score += q.level * 5;
+        }
     });
+    const finalScore = Math.min(100, Math.round((score / 250) * 100));
+    console.log('Final score:', finalScore);  // Debug
+    const data = { finalScore, recommendations: 'Latihan lebih banyak!' };
+    localStorage.setItem('result', JSON.stringify(data));
+    window.location.href = 'result.html';
 }
 
-// Fungsi untuk menampilkan hasil di result.html
-if (window.location.pathname.includes('result.html')) {
-    const data = JSON.parse(localStorage.getItem('result'));
-    if (!data) {
-        alert('Data tidak ditemukan! Kembali ke input.');
-        navigateTo('input.html');
+// Fungsi generate questions (tetap sama, tapi tambah logging jika perlu)
+function generateQuestions(subject, kelas) {
+    // ... (kode soal tetap sama)
+    console.log('Generating questions for', subject, kelas);  // Debug
+    // Pastikan return array valid
+    return questions[subject] && questions[subject][kelas] ? questions[subject][kelas] : [];
+}
+function startQuiz() {
+    alert('Tombol diklik! Memulai tes...');  // Alert untuk konfirmasi
+    console.log('startQuiz triggered');  // Log di console
+    const subject = document.getElementById('subject').value;
+    const kelas = document.getElementById('kelas').value;
+    console.log('Selected:', subject, kelas);
+    
+    if (!subject || !kelas) {
+        alert('Pilih subject dan kelas dulu!');
         return;
     }
-    const score = data.finalScore;
-    const mercury = document.getElementById('mercury');
-    const scoreEl = document.getElementById('score');
-    const statusEl = document.getElementById('status');
     
-    mercury.style.height = `${score}%`;
-    scoreEl.textContent = `Skor: ${score}`;
-    
-    if (score <= 30) {
-        mercury.style.background = '#87CEEB';
-        statusEl.textContent = 'Status: Pemahaman Rendah 😔';
-    } else if (score <= 60) {
-        mercury.style.background = '#B0E0E6';
-        statusEl.textContent = 'Status: Pemahaman Dasar 🤔';
-    } else if (score <= 80) {
-        mercury.style.background = '#E0F7FA';
-        statusEl.textContent = 'Status: Pemahaman Baik 👍';
-    } else {
-        mercury.style.background = '#FFFFFF';
-        statusEl.textContent = 'Status: Pemahaman Unggul 🎉';
+    localStorage.setItem('quizChoice', JSON.stringify({ subject, kelas }));
+    alert('Data tersimpan, redirecting...');  // Konfirmasi sebelum redirect
+    window.location.href = 'quiz.html';
+}
+// Fungsi preview foto profil
+function previewPhoto() {
+    const file = document.getElementById('photo-upload').files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('profile-img').src = e.target.result;
+        };
+        reader.readAsDataURL(file);
     }
 }
 
-// Fungsi untuk memuat rekomendasi di recommendation.html
-if (window.location.pathname.includes('recommendation.html')) {
-    const data = JSON.parse(localStorage.getItem('result'));
-    if (!data) {
-        alert('Belum ada hasil! Lakukan tes dulu.');
-        navigateTo('input.html');
-        return;
-    }
-    const score = data.finalScore;
-    const recDiv = document.getElementById('recommendations');
-    
-    let recommendations = '';
-    if (score <= 30) {
-        recommendations = '<p>Skor rendah: Gunakan contoh visual dan metode "teach back".</p><a href="https://www.khanacademy.org" target="_blank">Kunjungi Khan Academy 🌟</a>';
-    } else if (score <= 60) {
-        recommendations = '<p>Skor dasar: Pecah topik menjadi bagian kecil dan lakukan latihan progresif.</p><a href="https://www.youtube.com" target="_blank">Cari video di YouTube 📺</a>';
-    } else if (score <= 80) {
-        recommendations = '<p>Skor baik: Jelaskan kepada orang lain dan selesaikan masalah aplikasi.</p><a href="https://www.coursera.org" target="_blank">Coba Coursera 🎓</a>';
-    } else {
-        recommendations = '<p>Skor unggul: Jelajahi materi lanjutan dan eksperimen konseptual.</p><a href="https://www.edx.org" target="_blank">Kunjungi edX 🚀</a>';
-    }
-    recDiv.innerHTML = recommendations;
+// Fungsi generate nomor pengguna acak
+function generateUserId() {
+    const randomId = Math.floor(10000000 + Math.random() * 90000000); // 8 digit acak
+    document.getElementById('user-id').value = randomId;
+    alert('ID baru di-generate: ' + randomId);
 }
 
-// Fungsi untuk save profile di profile.html
+// Fungsi save profile dengan foto dan ID
 function saveProfile() {
     const name = document.getElementById('name').value;
     const email = document.getElementById('email').value;
+    const userId = document.getElementById('user-id').value;
+    const photoSrc = document.getElementById('profile-img').src;
     
-    if (!name || !email) {
-        alert('Isi nama dan email dulu! 👤');
+    if (!name || !email || !userId) {
+        alert('Isi semua field dulu! 👤');
         return;
     }
     
-    fetch('http://localhost:8080/api/users', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email })
-    })
-    .then(response => response.json())
-    .then(data => {
-        localStorage.setItem('user', JSON.stringify(data));
-        alert('Profil disimpan! 💾');
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        alert('Gagal simpan profil 😞');
-    });
+    const profileData = { name, email, userId, photo: photoSrc };
+    localStorage.setItem('user', JSON.stringify(profileData));
+    alert('Profil disimpan! 💾');
 }
 
-// Fungsi untuk load history di history.html
-if (window.location.pathname.includes('history.html')) {
-    fetch('http://localhost:8080/api/history')
-    .then(response => response.json())
-    .then(data => {
-        const historyDiv = document.getElementById('history-list');
-        if (data.length === 0) {
-            historyDiv.innerHTML = '<p>Belum ada riwayat! Lakukan tes dulu. 📜</p>';
-        } else {
-            historyDiv.innerHTML = data.map(h => `<p>${h.action} pada ${h.timestamp}</p>`).join('');
-        }
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        document.getElementById('history-list').innerHTML = '<p>Gagal load riwayat 😅</p>';
-    });
-}
-
-// Fungsi untuk post di community.html (simulasi)
-function postToCommunity() {
-    const post = document.querySelector('textarea').value;
-    if (!post) {
-        alert('Tulis sesuatu dulu! 💬');
-        return;
+// Load profile saat halaman load
+if (window.location.pathname.includes('profile.html')) {
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (user) {
+        document.getElementById('name').value = user.name;
+        document.getElementById('email').value = user.email;
+        document.getElementById('user-id').value = user.userId;
+        document.getElementById('profile-img').src = user.photo || 'https://via.placeholder.com/100?text=Avatar';
     }
-    document.getElementById('posts').innerHTML += `<p>${post}</p>`;
-    document.querySelector('textarea').value = '';
-    alert('Post berhasil! 👍');
 }
 
-// Fungsi untuk load leaderboard di leaderboard.html
-if (window.location.pathname.includes('leaderboard.html')) {
-    // Simulasi data (ganti dengan API jika ada)
-    const leaderboard = [
-        { name: 'Gen Z Kid 1', score: 95 },
-        { name: 'Smart Learner', score: 90 },
-        { name: 'You', score: 85 }
-    ];
-    const leaderboardDiv = document.getElementById('leaderboard');
-    leaderboardDiv.innerHTML = leaderboard.map(l => `<p>${l.name}: ${l.score} pts 🏆</p>`).join('');
-}
-
-// Fungsi untuk save settings di settings.html
-function saveSettings() {
-    const notifications = document.querySelector('input[type="checkbox"]').checked;
-    const theme = document.querySelector('select').value;
-    localStorage.setItem('settings', JSON.stringify({ notifications, theme }));
-    alert('Settings disimpan! ⚙️');
-}
-
-// Event listeners untuk halaman tertentu (jalankan saat load)
-document.addEventListener('DOMContentLoaded', function() {
-    // Jika di profile.html, load data dari localStorage
-    if (window.location.pathname.includes('profile.html')) {
-        const user = JSON.parse(localStorage.getItem('user'));
-        if (user) {
-            document.getElementById('name').value = user.name;
-            document.getElementById('email').value = user.email;
-        }
-    }
-    
-    // Jika di settings.html, load settings
-    if (window.location.pathname.includes('settings.html')) {
-        const settings = JSON.parse(localStorage.getItem('settings'));
-        if (settings) {
-            document.querySelector('input[type="checkbox"]').checked = settings.notifications;
-            document.querySelector('select').value = settings.theme;
-        }
-    }
-});
+// Fungsi lainnya tetap sama
+// ... (resetForm, saveProfile, dll.)

@@ -7,18 +7,33 @@
 </head>
 <body>
     <header class="header">
-        <h1>🧠 Input Jawaban</h1>
+        <h1>🧠 Pilih Tes</h1>
         <nav>
             <button onclick="window.location.href='index.html'">Home</button>
             <button onclick="window.location.href='profile.html'">Profil</button>
         </nav>
     </header>
     <div class="container">
-        <select id="subject"><option value="math">Matematika</option><option value="science">Sains</option></select>
-        <input type="text" id="topic" placeholder="Topik">
-        <textarea id="answer" placeholder="Jawaban"></textarea>
-        <button onclick="submitAnswer()">Analisis</button>
-        <button class="secondary-btn" onclick="resetForm()">Reset</button>
+        <select id="subject">
+            <option value="matematika">Matematika</option>
+            <option value="ipa">IPA</option>
+            <option value="ips">IPS</option>
+        </select>
+        <select id="kelas">
+            <option value="1">Kelas 1</option>
+            <option value="2">Kelas 2</option>
+            <option value="3">Kelas 3</option>
+            <option value="4">Kelas 4</option>
+            <option value="5">Kelas 5</option>
+            <option value="6">Kelas 6</option>
+            <option value="7">Kelas 7</option>
+            <option value="8">Kelas 8</option>
+            <option value="9">Kelas 9</option>
+            <option value="10">Kelas 10</option>
+            <option value="11">Kelas 11</option>
+            <option value="12">Kelas 12</option>
+        </select>
+        <button onclick="startQuiz()">Next - Mulai Tes</button>  <!-- Klik ini untuk mulai -->
     </div>
     <footer class="footer"><p>Belajar lebih cerdas!</p></footer>
     <script src="script.js"></script>

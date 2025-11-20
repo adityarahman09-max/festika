@@ -7,15 +7,31 @@
 </head>
 <body>
     <header class="header">
-        <h1>👤 Profil</h1>
+        <h1>👤 Profil Pengguna</h1>
         <nav><button onclick="window.location.href='index.html'">Home</button></nav>
     </header>
     <div class="container">
-        <p>Nama: <input id="name" placeholder="Masukkan nama"></p>
-        <p>Email: <input id="email" placeholder="Masukkan email"></p>
-        <button onclick="saveProfile()">Simpan</button>
+        <div class="profile-card">
+            <div class="profile-photo">
+                <img id="profile-img" src="https://via.placeholder.com/100?text=Avatar" alt="Foto Profil">
+                <input type="file" id="photo-upload" accept="image/*" onchange="previewPhoto()">
+            </div>
+            <div class="profile-info">
+                <label>Nama:</label>
+                <input type="text" id="name" placeholder="Masukkan nama">
+                
+                <label>Email:</label>
+                <input type="email" id="email" placeholder="Masukkan email">
+                
+                <label>Nomor Pengguna:</label>
+                <input type="text" id="user-id" readonly placeholder="Akan di-generate">
+                
+                <button onclick="saveProfile()">Simpan Profil</button>
+                <button class="secondary-btn" onclick="generateUserId()">Generate ID Baru</button>
+            </div>
+        </div>
     </div>
-    <footer class="footer"><p>Atur profilmu!</p></footer>
+    <footer class="footer"><p>Atur profilmu dengan gaya Gen Z! 💫</p></footer>
     <script src="script.js"></script>
 </body>
 </html>
